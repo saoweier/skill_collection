@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>skillreview · 技能复盘 / 评估 / 分享市集</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pixel: 'Silkscreen', 'JetBrains Mono', monospace;
+    --orange: #FF6B35;
+    --orange-soft: #FFE8DF;
+    --orange-deep: #E85A28;
+    --teal: #2EC4B6;
+    --teal-soft: #DEF5F2;
+    --gold: #FFB627;
+    --silver: #9CA3AF;
+    --bronze: #C97B3C;
+    --bg: #FAFAF7;
+    --card: #FFFFFF;
+    --text: #1A1A2E;
+    --text-muted: #6B7280;
+    --border: #ECECE6;
+    --shadow: 0 1px 3px rgba(26,26,46,.06), 0 1px 2px rgba(26,26,46,.04);
+    --shadow-hover: 0 12px 28px rgba(255,107,53,.12), 0 4px 10px rgba(26,26,46,.06);
+    --nav-bg: rgba(250,250,247,.82);
+  }
+  [data-theme="dark"] {
+    --orange: #FF8559;
+    --orange-soft: #3A241C;
+    --orange-deep: #FF6B35;
+    --teal: #4DD8C9;
+    --teal-soft: #1A3431;
+    --gold: #FFCB47;
+    --bg: #0F1419;
+    --card: #1A2027;
+    --text: #E8EAED;
+    --text-muted: #9AA4AE;
+    --border: #2A3038;
+    --shadow: 0 1px 3px rgba(0,0,0,.3);
+    --shadow-hover: 0 12px 28px rgba(0,0,0,.4);
+    --nav-bg: rgba(15,20,25,.82);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Inter', -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background-color: var(--bg);
+    background-image: radial-gradient(circle, rgba(26,26,46,.045) 1px, transparent 1px);
+    background-size: 22px 22px;
+    color: var(--text); line-height: 1.6;
+    -webkit-font-smoothing: antialiased; transition: background .25s, color .25s;
+    padding-bottom: 80px;
+  }
+  /* 环境装饰层：按素材文件名+尺寸位置铺设 */
+  .ambient{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .ambient img{position:absolute;user-select:none}
+  .amb-bg{inset:0;width:100%;height:100%;object-fit:cover;opacity:.14;mix-blend-mode:multiply}
+  .amb-cloud-l{left:-30px;top:14%;width:300px;opacity:.5;mix-blend-mode:multiply}
+  .amb-cloud-r{right:-30px;top:40%;width:290px;opacity:.45;mix-blend-mode:multiply}
+  .amb-left{left:-40px;bottom:20px;width:300px;opacity:.55}
+  .amb-rb{right:-40px;bottom:20px;width:300px;opacity:.55}
+  .nav,.hero,.hotlist,.container,.footer{position:relative;z-index:1}
+  code, .mono { font-family: 'JetBrains Mono', 'Consolas', monospace; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; }
+
+  /* ========== NAV ========== */
+  .nav { position: sticky; top: 0; z-index: 100; background: var(--nav-bg);
+    backdrop-filter: saturate(180%) blur(14px); -webkit-backdrop-filter: saturate(180%) blur(14px);
+    border-bottom: 1px solid var(--border); }
+  .nav-inner { max-width: 1320px; margin: 0 auto; padding: 0 28px; height: 62px;
+    display: flex; align-items: center; gap: 18px; }
+  .logo { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 18px;
+    letter-spacing: -.02em; flex-shrink: 0; }
+  .logo-mark { width: 28px; height: 28px; border-radius: 6px;
+    background:
+      conic-gradient(from 45deg, var(--orange) 0deg 90deg, var(--teal) 90deg 180deg, var(--orange) 180deg 270deg, var(--teal) 270deg 360deg);
+    display: grid; place-items: center; color: #fff; font-size: 13px;
+    font-family: var(--pixel); font-weight: 700;
+    box-shadow: 0 2px 8px rgba(255,107,53,.35), inset 0 0 0 1px rgba(255,255,255,.2); }
+  .logo span { color: var(--orange); }
+  .search { flex: 1; max-width: 460px; position: relative; }
+  .search input { width: 100%; height: 38px; padding: 0 16px 0 40px; border: 1px solid var(--border);
+    border-radius: 9px; background: var(--card); color: var(--text); font-size: 14px;
+    font-family: inherit; transition: all .2s; }
+  .search input::placeholder { color: var(--text-muted); }
+  .search input:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px var(--orange-soft); }
+  .search svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+  .search kbd { position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 2px 6px;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 5px; color: var(--text-muted); }
+  .nav-actions { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+  .btn { height: 38px; padding: 0 15px; border-radius: 9px; font-size: 13.5px; font-weight: 600;
+    font-family: inherit; cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 6px;
+    transition: all .18s ease; white-space: nowrap; }
+  .btn-primary { background: var(--orange); color: #fff; }
+  .btn-primary:hover { background: var(--orange-deep); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(255,107,53,.35); }
+  .btn-ghost { background: transparent; color: var(--text); }
+  .btn-ghost:hover { background: var(--orange-soft); color: var(--orange); }
+  .theme-toggle { width: 38px; height: 38px; padding: 0; justify-content: center; border-radius: 9px;
+    background: var(--card); border: 1px solid var(--border); color: var(--text); cursor: pointer;
+    display: grid; place-items: center; transition: all .2s; }
+  .theme-toggle:hover { border-color: var(--orange); color: var(--orange); }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid var(--card);
+    box-shadow: var(--shadow); cursor: pointer; }
+
+  /* ========== HERO ========== */
+  .hero { max-width: 1320px; margin: 0 auto; padding: 28px 28px 0; }
+  .hero-inner { background: linear-gradient(135deg, var(--orange-soft) 0%, var(--teal-soft) 100%);
+    border: 1px solid var(--border); border-radius: 16px; padding: 22px 28px; display: flex;
+    align-items: center; justify-content: space-between; gap: 24px; position: relative; overflow: hidden; }
+  [data-theme="dark"] .hero-inner { background: linear-gradient(135deg, #2A1810 0%, #142826 100%); }
+  .hero-inner::before { content: ''; position: absolute; right: -60px; top: -60px; width: 200px; height: 200px;
+    border-radius: 50%; background: radial-gradient(circle, var(--orange) 0%, transparent 70%); opacity: .18; }
+  .hero-text h1 { font-size: 21px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 4px; position: relative; }
+  .hero-text h1 em { font-style: normal; color: var(--orange); }
+  .hero-text p { color: var(--text-muted); font-size: 13.5px; position: relative; }
+  .hero-stats { display: flex; gap: 28px; z-index: 1; position: relative; }
+  .stat { text-align: center; }
+  .stat b { display: block; font-size: 26px; letter-spacing: -.02em; font-family: var(--pixel); color: var(--orange); }
+  .stat small { color: var(--text-muted); font-size: 11.5px; }
+
+  /* ========== HOT LIST (排行榜显眼化) ========== */
+  .hotlist { max-width: 1320px; margin: 0 auto; padding: 22px 28px 0; }
+  .hotlist-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .hotlist-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; font-family: var(--pixel); letter-spacing: .02em; }
+  .hotlist-title .pulse { width: 8px; height: 8px; background: var(--orange);
+    box-shadow: 0 0 0 0 rgba(255,107,53,.6); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(255,107,53,.5)} 70%{box-shadow:0 0 0 8px rgba(255,107,53,0)} 100%{box-shadow:0 0 0 0 rgba(255,107,53,0)} }
+  .hotlist-link { font-size: 12.5px; color: var(--text-muted); cursor: pointer; font-weight: 600; }
+  .hotlist-link:hover { color: var(--orange); }
+  .hotlist-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .hot-card { background: var(--card); border: 1px solid var(--border); border-radius: 13px;
+    padding: 16px 18px; display: flex; align-items: center; gap: 14px; cursor: pointer;
+    transition: all .2s; position: relative; overflow: hidden; }
+  .hot-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); border-color: transparent; }
+  .hot-card.gold { border-top: 3px solid var(--gold); }
+  .hot-card.silver { border-top: 3px solid var(--silver); }
+  .hot-card.bronze { border-top: 3px solid var(--bronze); }
+  .medal { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 18px; flex-shrink: 0; font-weight: 800; color: #fff; }
+  .medal.g1 { background: linear-gradient(135deg,#FFD700,#FFA500); }
+  .medal.g2 { background: linear-gradient(135deg,#C0C0C0,#8A8A8A); }
+  .medal.g3 { background: linear-gradient(135deg,#CD7F32,#A0522D); }
+  .hot-info { flex: 1; min-width: 0; }
+  .hot-name { font-family: 'JetBrains Mono', monospace; font-size: 14.5px; font-weight: 700; letter-spacing: -.01em; }
+  .hot-desc { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  .hot-score { display: flex; align-items: center; gap: 5px; }
+  .hot-score b { font-family: var(--pixel); font-size: 18px; color: var(--orange); }
+  .hot-score small { font-size: 11px; color: var(--text-muted); }
+  .hot-trend { font-size: 11px; color: #10B981; font-weight: 700; font-family: 'JetBrains Mono', monospace; display: flex; align-items: center; gap: 3px; }
+
+  /* ========== LAYOUT ========== */
+  .container { max-width: 1320px; margin: 0 auto; padding: 26px 28px 60px;
+    display: grid; grid-template-columns: 220px 1fr; gap: 24px; }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar { position: sticky; top: 78px; align-self: start; max-height: calc(100vh - 90px); overflow-y: auto; }
+  .side-block { margin-bottom: 22px; }
+  .side-title { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--text-muted); margin-bottom: 10px; padding-left: 4px; }
+  .cat-list { display: flex; flex-direction: column; gap: 1px; }
+  .cat-item { display: flex; align-items: center; justify-content: space-between; padding: 7px 11px;
+    border-radius: 8px; font-size: 13.5px; font-weight: 500; cursor: pointer; color: var(--text); transition: all .15s; }
+  .cat-item:hover { background: var(--orange-soft); color: var(--orange); }
+  .cat-item.active { background: var(--orange); color: #fff; }
+  .cat-item.active .count { color: rgba(255,255,255,.8); }
+  .cat-item .dot { width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; }
+  .cat-item .label { flex: 1; display: flex; align-items: center; }
+  .cat-item .count { font-size: 11.5px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+  .tag-cloud { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 11.5px; padding: 3px 9px; border-radius: 18px; background: var(--card);
+    border: 1px solid var(--border); color: var(--text-muted); cursor: pointer;
+    font-family: 'JetBrains Mono', monospace; transition: all .15s; }
+  .tag:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .tag.hot { color: var(--orange); border-color: var(--orange); }
+
+  /* ===== MAIN ===== */
+  .tabs { display: flex; align-items: center; gap: 2px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
+  .tab { padding: 10px 14px; font-size: 13.5px; font-weight: 600; color: var(--text-muted);
+    cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all .15s;
+    display: inline-flex; align-items: center; gap: 6px; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--orange); border-bottom-color: var(--orange); }
+  .tab .badge { font-size: 10.5px; padding: 1px 6px; border-radius: 4px; background: var(--orange-soft);
+    color: var(--orange); font-family: var(--pixel); }
+  .sort-bar { display: flex; align-items: center; gap: 6px; margin-left: auto; padding-bottom: 9px; font-size: 12.5px; color: var(--text-muted); }
+  .sort-bar select { font-family: inherit; font-size: 12.5px; font-weight: 600; color: var(--text);
+    border: 1px solid var(--border); border-radius: 7px; padding: 4px 8px; background: var(--card); cursor: pointer; }
+
+  /* ===== CARDS GRID (收紧密度) ===== */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 13px;
+    padding: 16px; cursor: pointer; transition: all .22s cubic-bezier(.2,.7,.3,1);
+    display: flex; flex-direction: column; gap: 10px; position: relative; overflow: hidden; }
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); border-color: transparent; }
+  .card.selected { border-color: var(--teal); border-width: 2px; padding: 15px; box-shadow: 0 0 0 3px var(--teal-soft); }
+  .card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--orange), var(--teal)); opacity: 0; transition: opacity .22s; }
+  .card:hover::after { opacity: 1; }
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .card-head-left { display: flex; gap: 11px; align-items: flex-start; flex: 1; min-width: 0; }
+  .card-icon { width: 48px; height: 48px; border-radius: 11px; display: grid; place-items: center;
+    flex-shrink: 0; background: var(--bg);
+    box-shadow: inset 4px 4px 6px rgba(180,178,170,.45), inset -4px -4px 6px rgba(255,255,255,.9); }
+  .card-icon img { width: 34px; height: 28px; object-fit: contain;
+    filter: drop-shadow(0 1px 1px rgba(0,0,0,.1)); }
+  .card-title { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700;
+    color: var(--text); letter-spacing: -.01em; }
+  .card-author { font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+  .card-author img { width: 14px; height: 14px; border-radius: 50%; }
+  .card-cat { font-size: 9.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+    padding: 3px 7px; border-radius: 5px; white-space: nowrap; flex-shrink: 0; }
+  .card-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 39px; }
+  .card-trigger { font-size: 11.5px; background: var(--bg); border: 1px dashed var(--border);
+    border-radius: 8px; padding: 7px 10px; color: var(--text-muted); line-height: 1.4; }
+  .card-trigger b { color: var(--teal); font-weight: 600; }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .card-tags .tag { font-size: 10.5px; padding: 2px 7px; }
+  .card-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 10px;
+    border-top: 1px solid var(--border); margin-top: auto; gap: 8px; }
+  .score { display: flex; align-items: center; gap: 4px; font-weight: 700; }
+  .score .stars { color: var(--gold); letter-spacing: -1.5px; font-size: 12px; }
+  .score b { font-family: var(--pixel); color: var(--text); font-size: 14px; }
+  .score small { color: var(--text-muted); font-weight: 500; font-size: 10.5px; }
+  .foot-right { display: flex; align-items: center; gap: 10px; }
+  .metric { display: flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+  .compare-btn { width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text-muted); cursor: pointer; display: grid; place-items: center;
+    transition: all .15s; font-size: 14px; line-height: 1; }
+  .compare-btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+  .compare-btn.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .fork-badge { font-size: 9.5px; padding: 2px 6px; border-radius: 5px; background: var(--teal);
+    color: #fff; font-weight: 700; letter-spacing: .03em; display: inline-flex; align-items: center; gap: 3px; }
+
+  /* ===== FLOATING COMPARE BAR ===== */
+  .cmp-bar { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(120%);
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(26,26,46,.18); padding: 12px 16px; display: flex; align-items: center;
+    gap: 12px; z-index: 90; transition: transform .3s cubic-bezier(.2,.7,.3,1); max-width: 90vw; }
+  .cmp-bar.show { transform: translateX(-50%) translateY(0); }
+  .cmp-chips { display: flex; gap: 7px; flex-wrap: wrap; }
+  .cmp-chip { font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 10px; border-radius: 8px;
+    background: var(--teal-soft); color: var(--teal); display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  .cmp-chip .x { cursor: pointer; opacity: .6; }
+  .cmp-chip .x:hover { opacity: 1; }
+  .cmp-count { font-size: 12.5px; color: var(--text-muted); }
+  .cmp-go { height: 34px; padding: 0 16px; border-radius: 9px; background: var(--orange); color: #fff;
+    border: none; font-weight: 600; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px;
+    transition: all .15s; }
+  .cmp-go:disabled { background: var(--border); color: var(--text-muted); cursor: not-allowed; }
+  .cmp-go:not(:disabled):hover { background: var(--orange-deep); }
+
+  /* ===== COMPARE MODAL ===== */
+  .modal-mask { position: fixed; inset: 0; background: rgba(15,20,25,.55); backdrop-filter: blur(4px);
+    z-index: 200; display: none; place-items: center; padding: 30px; }
+  .modal-mask.show { display: grid; }
+  .modal { background: var(--card); border-radius: 16px; max-width: 860px; width: 100%; max-height: 86vh;
+    overflow: auto; box-shadow: 0 24px 60px rgba(0,0,0,.3); }
+  .modal-head { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center;
+    justify-content: space-between; position: sticky; top: 0; background: var(--card); z-index: 2; }
+  .modal-head h2 { font-size: 17px; font-weight: 700; }
+  .modal-head .sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .modal-close { width: 32px; height: 32px; border-radius: 8px; border: none; background: var(--bg);
+    color: var(--text-muted); cursor: pointer; font-size: 18px; }
+  .modal-close:hover { background: var(--orange-soft); color: var(--orange); }
+  .cmp-table { width: 100%; border-collapse: collapse; }
+  .cmp-table th, .cmp-table td { padding: 14px 24px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+  .cmp-table th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted);
+    font-weight: 700; background: var(--bg); }
+  .cmp-table td:first-child { font-weight: 600; color: var(--text-muted); font-size: 12.5px; width: 140px; }
+  .cmp-table .skill-col { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 14px; }
+  .cmp-table .win { color: var(--orange); font-weight: 700; }
+  .bars { display: flex; align-items: center; gap: 8px; }
+  .bar-track { flex: 1; height: 6px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--orange); border-radius: 4px; }
+  .bars b { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; min-width: 26px; }
+
+  .load-more { margin: 28px auto 0; display: block; padding: 11px 30px; border-radius: 11px;
+    background: var(--card); border: 1px solid var(--border); color: var(--text-muted);
+    font-size: 13.5px; font-weight: 600; cursor: pointer; transition: all .2s; }
+  .load-more:hover { border-color: var(--orange); color: var(--orange); }
+  .footer { border-top: 1px solid var(--border); padding: 24px; text-align: center; color: var(--text-muted); font-size: 12.5px; }
+  .footer a { color: var(--orange); }
+
+  @media (max-width: 920px) {
+    .container { grid-template-columns: 1fr; }
+    .sidebar { position: static; max-height: none; }
+    .hero-stats, .search { display: none; }
+    .hotlist-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ambient">
+  <img class="amb-bg" src="assets/Frame2147239727.png" alt="">
+  <img class="amb-cloud-l" src="assets/clouds-left.png" alt="">
+  <img class="amb-cloud-r" src="assets/clouds-right.png" alt="">
+  <img class="amb-left" src="assets/left-decor.png" alt="">
+  <img class="amb-rb" src="assets/right-bottom-decor.png" alt="">
+</div>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="logo"><div class="logo-mark">S</div>skill<span>review</span></div>
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input placeholder="搜索技能 / 触发词 / 作者…">
+      <kbd>⌘K</kbd>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-ghost">+ 提交技能</button>
+      <button class="theme-toggle" onclick="toggleTheme()" title="切换明暗">
+        <svg id="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+      <img class="avatar" src="https://i.pravatar.cc/64?img=12" alt="me">
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <h1>把好用的 <em>skill</em> 沉淀下来，<br>让经验不再只住在你一个人的配置里</h1>
+      <p>提交 · 五维评估 · Fork 改良 · 一键装到自己环境</p>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><b>128</b><small>已收录技能</small></div>
+      <div class="stat"><b>47</b><small>活跃创作者</small></div>
+      <div class="stat"><b>1.2k</b><small>真实评分</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- 排行榜显眼化：本周热榜 TOP3 -->
+<section class="hotlist">
+  <div class="hotlist-head">
+    <div class="hotlist-title"><span class="pulse"></span>本周热榜 TOP 3</div>
+    <span class="hotlist-link">查看完整榜单 →</span>
+  </div>
+  <div class="hotlist-grid">
+    <div class="hot-card gold">
+      <div class="medal g1">🥇</div>
+      <div class="hot-info">
+        <div class="hot-name">ui-ux-pro-max</div>
+        <div class="hot-desc">UI/UX 设计智能库，带可搜索设计模式数据库</div>
+      </div>
+      <div style="text-align:right">
+        <div class="hot-score"><b>4.9</b><small>⭐</small></div>
+        <div class="hot-trend">▲ 12%</div>
+      </div>
+    </div>
+    <div class="hot-card silver">
+      <div class="medal g2">🥈</div>
+      <div class="hot-info">
+        <div class="hot-name">tdd</div>
+        <div class="hot-desc">测试驱动开发，红-绿-重构循环</div>
+      </div>
+      <div style="text-align:right">
+        <div class="hot-score"><b>4.8</b><small>⭐</small></div>
+        <div class="hot-trend">▲ 8%</div>
+      </div>
+    </div>
+    <div class="hot-card bronze">
+      <div class="medal g3">🥉</div>
+      <div class="hot-info">
+        <div class="hot-name">postgres</div>
+        <div class="hot-desc">PostgreSQL 全栈：表设计/索引/pgvector</div>
+      </div>
+      <div style="text-align:right">
+        <div class="hot-score"><b>4.8</b><small>⭐</small></div>
+        <div class="hot-trend">▲ 6%</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <aside class="sidebar">
+    <div class="side-block">
+      <div class="side-title">分类</div>
+      <div class="cat-list">
+        <div class="cat-item active"><span class="label"><span class="dot" style="background:var(--orange)"></span>全部</span><span class="count">128</span></div>
+        <div class="cat-item"><span class="label"><span class="dot" style="background:#3B82F6"></span>前端 / UI</span><span class="count">34</span></div>
+        <div class="cat-item"><span class="label"><span class="dot" style="background:#10B981"></span>数据库</span><span class="count">21</span></div>
+        <div class="cat-item"><span class="label"><span class="dot" style="background:#8B5CF6"></span>设计审美</span><span class="count">19</span></div>
+        <div class="cat-item"><span class="label"><span class="dot" style="background:#EF4444"></span>调试 / 诊断</span><span class="count">15</span></div>
+        <div class="cat-item"><span class="label"><span class="dot" style="background:#F59E0B"></span>工程流程</span><span class="count">22</span></div>
+        <div class="cat-item"><span class="label"><span class="dot" style="background:#6B7280"></span>其他</span><span class="count">17</span></div>
+      </div>
+    </div>
+    <div class="side-block">
+      <div class="side-title">热门标签</div>
+      <div class="tag-cloud">
+        <span class="tag hot">#tdd</span><span class="tag hot">#animation</span>
+        <span class="tag">#postgres</span><span class="tag">#design-system</span>
+        <span class="tag">#debug</span><span class="tag">#shadcn</span>
+        <span class="tag">#responsive</span><span class="tag">#mysql</span>
+        <span class="tag">#motion</span>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="tabs">
+      <span class="tab active">🔥 热门 <span class="badge">HOT</span></span>
+      <span class="tab">🆕 最新</span>
+      <span class="tab">⭐ 高分</span>
+      <span class="tab">🌱 新晋</span>
+      <div class="sort-bar">排序
+        <select><option>综合热度</option><option>最新发布</option><option>评分最高</option><option>安装最多</option></select>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <button class="load-more">加载更多 ↓</button>
+  </main>
+</div>
+
+<!-- 浮动比对栏 -->
+<div class="cmp-bar" id="cmpBar">
+  <div class="cmp-chips" id="cmpChips"></div>
+  <span class="cmp-count" id="cmpCount">已选 0 / 3</span>
+  <button class="cmp-go" id="cmpGo" disabled onclick="openCompare()">⚖ 开始比对 →</button>
+</div>
+
+<!-- 比对弹窗 -->
+<div class="modal-mask" id="cmpModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2>⚖ 技能对比</h2>
+        <div class="sub">五维评分 / 关键指标 一眼看出差异（橙色为本行最优）</div>
+      </div>
+      <button class="modal-close" onclick="closeCompare()">×</button>
+    </div>
+    <div id="cmpBody"></div>
+  </div>
+</div>
+
+<footer class="footer">
+  skillreview · 给 AI agent 技能的复盘 / 评估 / 分享市集 · <a href="#">关于</a> · <a href="#">API</a> · <a href="#">GitHub</a>
+</footer>
+
+<script>
+const skills = [
+  {n:'ui-ux-pro-max', cat:'设计审美', catColor:'#8B5CF6', icon:'🎨', icBg:'#F3EEFF', author:'matt', av:5, desc:'UI/UX 设计智能库，带可搜索的设计模式数据库。触发时给出有依据的设计决策。', trigger:'用户说"帮我设计这个页面 / 给点设计灵感"', tags:['#design-system','#ui','#审美'], s:{t:4.9,c:5.0,u:4.8,r:4.7,st:4.9}, score:4.9, scCount:87, installs:'3.2k', fork:true, from:'frontend-design'},
+  {n:'tdd', cat:'工程流程', catColor:'#F59E0B', icon:'🧪', icBg:'#FEF3E0', author:'kent', av:8, desc:'测试驱动开发，红-绿-重构循环。强制先写失败测试，再写实现。', trigger:'用户说"用 TDD 写 / 先写测试 / 红绿重构"', tags:['#tdd','#测试','#流程'], s:{t:4.8,c:4.9,u:4.8,r:4.7,st:4.8}, score:4.8, scCount:142, installs:'5.1k', fork:false},
+  {n:'agent-browser', cat:'工程流程', catColor:'#F59E0B', icon:'🌐', icBg:'#FEF3E0', author:'browser-team', av:14, desc:'给 AI agent 用的浏览器自动化 CLI。导航、填表、点击、截图、抓数据一条龙。', trigger:'用户说"打开网页抓数据 / 自动填表 / 网站测试"', tags:['#自动化','#browser','#scraping'], s:{t:4.6,c:4.7,u:4.8,r:4.5,st:4.6}, score:4.7, scCount:96, installs:'2.8k', fork:false},
+  {n:'postgres', cat:'数据库', catColor:'#10B981', icon:'🐘', icBg:'#E6F7F0', author:'supabase', av:33, desc:'PostgreSQL 全栈指南：表设计、索引、约束、pgvector 语义搜索、TimescaleDB 时序。', trigger:'用户说"设计 PG 表 / 索引怎么建 / pgvector"', tags:['#postgres','#sql','#pgvector'], s:{t:4.9,c:4.8,u:4.8,r:4.7,st:4.8}, score:4.8, scCount:203, installs:'4.4k', fork:false},
+  {n:'shadcn', cat:'前端 / UI', catColor:'#3B82F6', icon:'🧩', icBg:'#E8F0FE', author:'shadcn', av:1, desc:'管理 shadcn/ui 组件与项目：添加、搜索、修复、样式、组合 UI，含 chat 界面模式。', trigger:'用户说"用 shadcn 加个组件 / 改这个 UI"', tags:['#shadcn','#react','#组件库'], s:{t:4.7,c:4.8,u:4.9,r:4.6,st:4.7}, score:4.7, scCount:118, installs:'6.2k', fork:false},
+  {n:'animate', cat:'前端 / UI', catColor:'#3B82F6', icon:'✨', icBg:'#E8F0FE', author:'emil', av:51, desc:'为功能添加有目的的动画与微交互，提升可用性。hover、过渡、motion design。', trigger:'用户说"加点动画 / 这个交互太死板"', tags:['#animation','#motion','#微交互'], s:{t:4.6,c:4.7,u:4.5,r:4.6,st:4.6}, score:4.6, scCount:74, installs:'2.1k', fork:true, from:'emil-design-eng'},
+  {n:'diagnose', cat:'调试 / 诊断', catColor:'#EF4444', icon:'🔬', icBg:'#FEE8E8', author:'debug-team', av:22, desc:'硬 bug 与性能回归的纪律化诊断循环：复现→最小化→假设→插桩→修复→回归测试。', trigger:'用户说"诊断这个 bug / 性能回归 / 为什么崩"', tags:['#debug','#诊断','#性能'], s:{t:4.7,c:4.8,u:4.7,r:4.6,st:4.7}, score:4.7, scCount:89, installs:'3.4k', fork:false},
+  {n:'blueprint-design', cat:'设计审美', catColor:'#8B5CF6', icon:'📐', icBg:'#F3EEFF', author:'18057', av:12, desc:'把模糊业务需求转成可落地页面功能。五步自顶向下：业务链路→模块→动作→字段→界面。', trigger:'用户说"我想做个 XX 系统 / 拆解需求"', tags:['#需求','#设计','#蓝图'], s:{t:4.5,c:4.6,u:4.4,r:4.5,st:4.7}, score:4.5, scCount:41, installs:'980', fork:false},
+  {n:'mysql', cat:'数据库', catColor:'#10B981', icon:'🐬', icBg:'#E6F7F0', author:'dba-pro', av:41, desc:'MySQL/InnoDB schema、索引、查询调优、事务与运维。慢查询/锁诊断一网打尽。', trigger:'用户说"MySQL 慢查询 / 锁问题 / 索引调优"', tags:['#mysql','#sql','#调优'], s:{t:4.5,c:4.6,u:4.4,r:4.5,st:4.5}, score:4.4, scCount:67, installs:'1.8k', fork:false},
+  {n:'critique', cat:'设计审美', catColor:'#8B5CF6', icon:'🔍', icBg:'#F3EEFF', author:'ux-crew', av:27, desc:'从 UX 视角评估设计：视觉层次、信息架构、认知负荷，带量化打分与 persona 测试。', trigger:'用户说"评审这个设计 / 给点 UX 反馈"', tags:['#ux','#评审','#反馈'], s:{t:4.6,c:4.7,u:4.5,r:4.4,st:4.6}, score:4.6, scCount:58, installs:'1.5k', fork:true, from:'ui-ux-pro-max'},
+  {n:'systematic-debugging', cat:'调试 / 诊断', catColor:'#EF4444', icon:'🐛', icBg:'#FEE8E8', author:'matt', av:5, desc:'遇到任何 bug / 测试失败 / 异常行为时使用，在提方案前先系统化定位根因。', trigger:'用户说"这个 bug 怎么回事 / 测试挂了"', tags:['#debug','#tdd','#根因'], s:{t:4.7,c:4.8,u:4.8,r:4.7,st:4.8}, score:4.7, scCount:91, installs:'2.9k', fork:false},
+  {n:'frontend-design', cat:'前端 / UI', catColor:'#3B82F6', icon:'🖌️', icBg:'#E8F0FE', author:'design-eng', av:18, desc:'生成有辨识度的生产级前端界面，避免通用 AI 审美。组件、页面、artifact 一站式。', trigger:'用户说"做个前端页面 / 写个组件"', tags:['#frontend','#设计','#组件'], s:{t:4.5,c:4.6,u:4.5,r:4.5,st:4.6}, score:4.5, scCount:83, installs:'2.6k', fork:false},
+];
+
+const selected = new Set(); // skill names
+
+function stars(s){ const f=Math.round(s); return '★★★★★'.slice(0,f)+'☆☆☆☆☆'.slice(0,5-f); }
+function hexToRgba(h,a){h=h.replace('#','');const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return `rgba(${r},${g},${b},${a})`;}
+
+function render(){
+  const folderMap = {'设计审美':'design','工程流程':'workflow','数据库':'database','前端 / UI':'frontend','调试 / 诊断':'debug'};
+  document.getElementById('grid').innerHTML = skills.map(s=>{
+    const sel = selected.has(s.n);
+    const fol = folderMap[s.cat] || 'orange';
+    return `
+    <div class="card ${sel?'selected':''}" data-name="${s.n}">
+      ${s.fork ? `<div style="position:absolute;top:14px;right:14px"><span class="fork-badge">⑂ FORK</span></div>` : ''}
+      <div class="card-head">
+        <div class="card-head-left">
+          <div class="card-icon"><img src="assets/folder-${fol}.svg" alt=""></div>
+          <div style="min-width:0">
+            <div class="card-title">${s.n}</div>
+            <div class="card-author"><img src="https://i.pravatar.cc/32?img=${s.av}"> by ${s.author}</div>
+          </div>
+        </div>
+        <span class="card-cat" style="background:${hexToRgba(s.catColor,.14)};color:${s.catColor}">${s.cat}</span>
+      </div>
+      <div class="card-desc">${s.desc}</div>
+      <div class="card-trigger">▶ <b>触发：</b>"${s.trigger}"</div>
+      <div class="card-tags">${s.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      <div class="card-foot">
+        <div class="score">
+          <span class="stars">${stars(s.score)}</span>
+          <b>${s.score}</b>
+          <small>(${s.scCount})</small>
+        </div>
+        <div class="foot-right">
+          <span class="metric">⬇ ${s.installs}</span>
+          <button class="compare-btn ${sel?'active':''}" onclick="event.stopPropagation();toggleCompare('${s.n}')" title="加入对比">${sel?'✓':'⊕'}</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.card').forEach(c=>c.addEventListener('click',function(e){
+    if(e.target.closest('.compare-btn')) return;
+    location.href='detail.html?n='+this.dataset.name;
+  }));
+}
+
+function toggleCompare(name){
+  if(selected.has(name)){ selected.delete(name); }
+  else { if(selected.size>=3){ alert('最多对比 3 个 skill'); return; } selected.add(name); }
+  render(); updateBar();
+}
+function updateBar(){
+  const bar=document.getElementById('cmpBar');
+  document.getElementById('cmpChips').innerHTML=[...selected].map(n=>`<span class="cmp-chip">${n}<span class="x" onclick="event.stopPropagation();toggleCompare('${n}')">×</span></span>`).join('');
+  document.getElementById('cmpCount').textContent=`已选 ${selected.size} / 3`;
+  document.getElementById('cmpGo').disabled = selected.size<2;
+  bar.classList.toggle('show', selected.size>0);
+}
+function openCompare(){
+  const picks = skills.filter(s=>selected.has(s.n));
+  const dims = [['t','触发准确性'],['c','内容质量'],['u','实用性'],['r','可复现性'],['st','结构规范度']];
+  let rows = dims.map(([k,label])=>{
+    const max = Math.max(...picks.map(p=>p.s[k]));
+    return `<tr><td>${label}</td>${picks.map(p=>`<td><div class="bars"><div class="bar-track"><div class="bar-fill" style="width:${p.s[k]/5*100}%;${p.s[k]===max?'background:var(--orange)':'background:var(--teal);opacity:.6'}"></div></div><b class="${p.s[k]===max?'win':''}">${p.s[k]}</b></div></td>`).join('')}</tr>`;
+  }).join('');
+  const maxScore = Math.max(...picks.map(p=>p.score));
+  const maxInst = Math.max(...picks.map(p=>parseInt(p.installs)));
+  rows += `<tr><td>综合评分</td>${picks.map(p=>`<td class="${p.score===maxScore?'win':''}" style="font-weight:700">⭐ ${p.score} <small style="color:var(--text-muted);font-weight:400">(${p.scCount}评)</small></td>`).join('')}</tr>`;
+  rows += `<tr><td>安装量</td>${picks.map(p=>`<td class="${parseInt(p.installs)===maxInst?'win':''}" style="font-family:'JetBrains Mono',monospace">⬇ ${p.installs}</td>`).join('')}</tr>`;
+  rows += `<tr><td>作者</td>${picks.map(p=>`<td><img src="https://i.pravatar.cc/24?img=${p.av}" style="width:18px;height:18px;border-radius:50%;vertical-align:middle"> ${p.author}</td>`).join('')}</tr>`;
+  rows += `<tr><td>分类</td>${picks.map(p=>`<td><span class="card-cat" style="background:${hexToRgba(p.catColor,.14)};color:${p.catColor}">${p.cat}</span></td>`).join('')}</tr>`;
+  rows += `<tr><td>来源</td>${picks.map(p=>`<td>${p.fork?'⑂ fork 自 '+p.from:'✨ 原创'}</td>`).join('')}</tr>`;
+  rows += `<tr><td>标签</td>${picks.map(p=>`<td>${p.tags.map(t=>`<span class="tag" style="font-size:11px">${t}</span>`).join(' ')}</td>`).join('')}</tr>`;
+  document.getElementById('cmpBody').innerHTML = `<table class="cmp-table"><thead><tr><th>对比维度</th>${picks.map(p=>`<th class="skill-col">${p.icon} ${p.n}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+  document.getElementById('cmpModal').classList.add('show');
+}
+function closeCompare(){ document.getElementById('cmpModal').classList.remove('show'); }
+
+function toggleTheme(){
+  const html=document.documentElement; const next=html.dataset.theme==='dark'?'light':'dark'; html.dataset.theme=next;
+  document.getElementById('icon-sun').innerHTML = next==='dark'
+    ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+    : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>';
+}
+document.querySelectorAll('.cat-item').forEach(c=>c.addEventListener('click',function(){document.querySelectorAll('.cat-item').forEach(x=>x.classList.remove('active'));this.classList.add('active');}));
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',function(){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));this.classList.add('active');}));
+document.getElementById('cmpModal').addEventListener('click',function(e){if(e.target===this)closeCompare();});
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+schema: spec-driven
+
+# Project context (optional)
+# This is shown to AI when creating artifacts.
+context: |
+  Tech stack: Next.js 14 (App Router) + React 18 + TypeScript (strict) + Tailwind CSS v3.
+  Fonts via next/font/google: Inter (body), JetBrains Mono (code), Silkscreen (pixel/logo).
+  Styling convention: theme via CSS variables on <html data-theme="light|dark"> (see app/globals.css);
+  layout/spacing via Tailwind utilities; complex bespoke components keep plain CSS classes.
+  Data layer: single source of truth at lib/data/skills.ts (getAllSkills/getSkillByName/getRelated/getTopHot/getCategories/getHotTags).
+  Types in lib/types.ts. Do NOT read the skills array directly — go through the access functions.
+  Theme: lib/theme.tsx (ThemeProvider + useTheme), FOUC-prevention inline script in app/layout.tsx.
+  Compare state: components/catalog/CompareContext.tsx (client Context, max 3).
+  Original HTML blueprints live in mockup/ (index.html, detail.html) — they are the authoritative visual reference; do not delete.
+  Conventions: conventional-style Chinese UI copy matching blueprints; no comments unless asked.
+
+# Per-artifact rules (optional)
+rules:
+  tasks:
+    - Keep tasks small enough to finish in one session
+    - Reference the spec capability each group targets

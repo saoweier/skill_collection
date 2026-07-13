@@ -1,0 +1,20 @@
+services:
+  skillreview:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: skillreview:latest
+    container_name: skillreview
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      ADMIN_USERNAMES: ${ADMIN_USERNAMES:-}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      SKILL_INGESTION_INTERVAL_MS: ${SKILL_INGESTION_INTERVAL_MS:-86400000}
+    volumes:
+      - skillreview-data:/app/var/data
+
+volumes:
+  skillreview-data:
